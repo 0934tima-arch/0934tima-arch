@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портал Сообщества — Законы, Предложения и Достижения</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #273549;
+            --bg-input: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --success-hover: #059669;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #334155;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .hidden { display: none !important; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: var(--success-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+        .btn-outline:hover { background: var(--bg-card-hover); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+        input, textarea, select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+        label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+
+        #auth-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        .auth-tab {
+            padding: 8px;
+            text-align: center;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: transparent;
+        }
+        .auth-tab.active {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+        .form-group { margin-bottom: 16px; }
+
+        header {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+        .logo-badge {
+            background: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .user-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+        }
+        .members-pill {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        nav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        .nav-list {
+            display: flex;
+            gap: 8px;
+            padding: 10px 0;
+        }
+        .nav-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .nav-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+        .nav-btn.active { background: var(--accent); color: white; }
+
+        main { padding: 28px 0 60px; }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 50%, #1e1b4b 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px;
+            padding: 36px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .hero-banner h1 { font-size: 28px; margin-bottom: 8px; }
+        .hero-banner p { color: #cbd5e1; max-width: 600px; font-size: 15px; }
+
+        .carousel-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 32px;
+        }
+        .carousel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .carousel-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .carousel-controls { display: flex; gap: 8px; }
+        .carousel-track {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+        .carousel-track::-webkit-scrollbar { display: none; }
+        .carousel-card {
+            min-width: 300px;
+            max-width: 300px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .carousel-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background: #090d16;
+        }
+        .carousel-card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+        .carousel-card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+        .carousel-card-desc { font-size: 13px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-law { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-idea { background: rgba(59, 130, 246, 0.15); color: var(--accent); border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-adopted { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .card-title { font-size: 18px; font-weight: 700; margin: 8px 0; }
+        .card-desc { font-size: 14px; color: var(--text-secondary); white-space: pre-wrap; }
+        .card-meta { font-size: 12px; color: var(--text-secondary); }
+
+        .progress-wrap { margin-top: 8px; }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-main);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.3s ease;
+        }
+
+        .upload-box {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px dashed var(--success);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+        .upload-box p { font-size: 13px; color: #a7f3d0; margin-bottom: 10px; font-weight: 600; }
+
+        .law-item {
+            background: var(--bg-card);
+            border-left: 4px solid var(--warning);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+        }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            padding: 24px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 999;
+            font-size: 14px;
+            font-weight: 500;
+            max-width: 360px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            color: var(--text-secondary);
+        }
+
+        .setup-notice {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="hidden"></div>
+
+    <section id="auth-screen">
+        <div class="auth-box">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <div class="logo" style="justify-content: center; font-size: 22px; margin-bottom: 6px;">
+                    <span class="logo-badge">100%</span> Портал Сообщества
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px;">Единогласные решения, законы и достижения</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</button>
+                <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group hidden" id="username-group">
+                    <label>Ваш никнейм</label>
+                    <input type="text" id="auth-username" placeholder="Например: AlexDev">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="auth-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="Минимум 6 символов">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;" id="auth-submit-btn">Войти в портал</button>
+            </form>
+        </div>
+    </section>
+
+    <div id="app-screen" class="hidden">
+        <header>
+            <div class="container header-inner">
+                <div class="logo">
+                    <span class="logo-badge">100%</span>
+                    <span>Портал Сообщества</span>
+                </div>
+                <div class="user-bar">
+                    <span class="members-pill" id="total-members-badge">Участников: 0</span>
+                    <span style="color: var(--text-secondary);">Привет, <strong id="current-user-name" style="color: white;">...</strong></span>
+                    <button class="btn-outline btn-sm" onclick="handleLogout()">Выйти</button>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <div class="container nav-list">
+                <button class="nav-btn active" data-view="home" onclick="switchView('home')">🏠 Главная</button>
+                <button class="nav-btn" data-view="laws" onclick="switchView('laws')">📜 Свод законов</button>
+                <button class="nav-btn" data-view="proposals" onclick="switchView('proposals')">🗳️ Предложения</button>
+                <button class="nav-btn" data-view="implementation" onclick="switchView('implementation')">⚙️ Реализация</button>
+                <button class="nav-btn" data-view="achievements" onclick="switchView('achievements')">🏆 Наши достижения</button>
+            </div>
+        </nav>
+
+        <main class="container">
+            <div id="db-warning" class="setup-notice hidden"></div>
+
+            <div id="view-home" class="view-section">
+                <div class="hero-banner">
+                    <div>
+                        <h1>Добро пожаловать на Портал</h1>
+                        <p>Выдвигайте законы и идеи. Когда <strong>100% участников</strong> голосуют «За», закон вступает в силу, а идея переходит в реализацию с фотоотчетом.</p>
+                    </div>
+                    <button class="btn-primary" onclick="openNewProposalModal()">+ Выдвинуть инициативу</button>
+                </div>
+
+                <div class="carousel-section">
+                    <div class="carousel-header">
+                        <div class="carousel-title">🏆 Наши достижения</div>
+                        <div class="carousel-controls">
+                            <button class="btn-outline btn-sm" onclick="scrollCarousel(-320)">◀</button>
+                            <button class="btn-outline btn-sm" onclick="scrollCarousel(320)">▶</button>
+                        </div>
+                    </div>
+                    <div class="carousel-track" id="achievements-carousel"></div>
+                </div>
+
+                <div class="section-header">
+                    <h2>Активные голосования</h2>
+                    <button class="btn-outline btn-sm" onclick="switchView('proposals')">Все предложения →</button>
+                </div>
+                <div class="cards-grid" id="home-active-proposals"></div>
+            </div>
+
+            <div id="view-laws" class="view-section hidden">
+                <div class="section-header">
+                    <div>
+                        <h2>📜 Свод принятых законов</h2>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Законы, поддержанные 100% участников сообщества</p>
+                    </div>
+                    <button class="btn-primary" onclick="openNewProposalModal('law')">+ Предложить закон</button>
+                </div>
+                <div id="laws-list"></div>
+            </div>
+
+            <div id="view-proposals" class="view-section hidden">
+                <div class="section-header">
+                    <div>
+                        <h2>🗳️ Предложения на голосовании</h2>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Для принятия требуется единогласное решение (100% голосов)</p>
+                    </div>
+                    <button class="btn-primary" onclick="openNewProposalModal()">+ Выдвинуть инициативу</button>
+                </div>
+                <div class="cards-grid" id="proposals-list"></div>
+            </div>
+
+            <div id="view-implementation" class="view-section hidden">
+                <div class="section-header">
+                    <div>
+                        <h2>⚙️ Реализация идей</h2>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Когда 100% участников нажмут «Реализовано», прикрепите фото результата для публикации в достижениях</p>
+                    </div>
+                </div>
+                <div class="cards-grid" id="implementation-list"></div>
+            </div>
+
+            <div id="view-achievements" class="view-section hidden">
+                <div class="section-header">
+                    <div>
+                        <h2>🏆 Наши достижения</h2>
+                        <p style="color: var(--text-secondary); font-size: 14px;">Успешно реализованные проекты с подтвержденным результатом</p>
+                    </div>
+                </div>
+                <div class="cards-grid" id="achievements-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="proposal-modal" class="modal-backdrop hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Новая инициатива</h3>
+                <button class="btn-outline btn-sm" onclick="closeNewProposalModal()">✕</button>
+            </div>
+            <form onsubmit="handleCreateProposal(event)">
+                <div class="form-group">
+                    <label>Тип инициативы</label>
+                    <select id="prop-category" required>
+                        <option value="law">📜 Закон (после 100% попадёт в Свод законов)</option>
+                        <option value="idea">💡 Предложение / Идея (после 100% перейдёт в Реализацию)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Заголовок</label>
+                    <input type="text" id="prop-title" required placeholder="Краткая суть закона или идеи">
+                </div>
+                <div class="form-group">
+                    <label>Подробное описание</label>
+                    <textarea id="prop-desc" rows="4" required placeholder="Опишите детали, правила или ожидаемый результат..."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn-outline" onclick="closeNewProposalModal()">Отмена</button>
+                    <button type="submit" class="btn-primary">Опубликовать на голосование</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://htbgihvvfowvgbxjgjqi.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_-4RFKMrsuws-KMejrL-GNg_SBbgDzyc';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentUser = null;
+        let authMode = 'login';
+        let profilesMap = {};
+        let totalMembers = 0;
+        let allProposals = [];
+        let allVotes = [];
+        let carouselInterval = null;
+
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.borderColor = isError ? 'var(--danger)' : 'var(--success)';
+            el.classList.remove('hidden');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+            document.getElementById('username-group').classList.toggle('hidden', mode === 'login');
+            document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Войти в портал' : 'Зарегистрироваться';
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const username = document.getElementById('auth-username').value.trim() || email.split('@')[0];
+
+            try {
+                if (authMode === 'register') {
+                    const { data, error } = await sb.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { username } }
+                    });
+                    if (error) throw error;
+                    if (data.user) {
+                        await sb.from('profiles').upsert({ id: data.user.id, username });
+                    }
+                    showToast('Регистрация успешна! Выполняем вход...');
+                    if (!data.session) {
+                        const { error: signInErr } = await sb.auth.signInWithPassword({ email, password });
+                        if (signInErr) showToast('Проверьте почту для подтверждения или отключите Confirm Email в Supabase.', true);
+                    }
+                } else {
+                    const { error } = await sb.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    showToast('Добро пожаловать!');
+                }
+            } catch (err) {
+                showToast(err.message || 'Ошибка авторизации', true);
+            }
+        }
+
+        async function handleLogout() {
+            await sb.auth.signOut();
+            location.reload();
+        }
+
+        sb.auth.onAuthStateChange(async (event, session) => {
+            if (session && session.user) {
+                currentUser = session.user;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.remove('hidden');
+                await ensureProfileExists();
+                await loadAllData();
+                startCarouselAutoScroll();
+            } else {
+                currentUser = null;
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('app-screen').classList.add('hidden');
+            }
+        });
+
+        async function ensureProfileExists() {
+            const fallbackName = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
+            const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+            if (!data) {
+                await sb.from('profiles').upsert({ id: currentUser.id, username: fallbackName });
+                document.getElementById('current-user-name').textContent = fallbackName;
+            } else {
+                document.getElementById('current-user-name').textContent = data.username;
+            }
+        }
+
+        async function loadAllData() {
+            const warnEl = document.getElementById('db-warning');
+            try {
+                const [profRes, propRes, voteRes] = await Promise.all([
+                    sb.from('profiles').select('*'),
+                    sb.from('proposals').select('*').order('created_at', { ascending: false }),
+                    sb.from('votes').select('*')
+                ]);
+
+                if (profRes.error || propRes.error || voteRes.error) {
+                    const errMsg = (profRes.error || propRes.error || voteRes.error).message;
+                    warnEl.innerHTML = `<strong>⚠️ База данных не настроена:</strong> ${escapeHtml(errMsg)}. Выполните SQL-скрипт <code>setup_supabase.sql</code> в Supabase SQL Editor.`;
+                    warnEl.classList.remove('hidden');
+                    return;
+                }
+
+                warnEl.classList.add('hidden');
+
+                profilesMap = {};
+                (profRes.data || []).forEach(p => { profilesMap[p.id] = p.username; });
+                totalMembers = (profRes.data || []).length;
+                document.getElementById('total-members-badge').textContent = `Участников: ${totalMembers}`;
+
+                allProposals = propRes.data || [];
+                allVotes = voteRes.data || [];
+
+                renderAllViews();
+            } catch (err) {
+                showToast('Ошибка загрузки данных: ' + err.message, true);
+            }
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === viewName);
+            });
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+            });
+        }
+
+        function openNewProposalModal(defaultCat = 'law') {
+            document.getElementById('prop-category').value = defaultCat;
+            document.getElementById('prop-title').value = '';
+            document.getElementById('prop-desc').value = '';
+            document.getElementById('proposal-modal').classList.remove('hidden');
+        }
+
+        function closeNewProposalModal() {
+            document.getElementById('proposal-modal').classList.add('hidden');
+        }
+
+        async function handleCreateProposal(e) {
+            e.preventDefault();
+            const category = document.getElementById('prop-category').value;
+            const title = document.getElementById('prop-title').value.trim();
+            const description = document.getElementById('prop-desc').value.trim();
+
+            const { error } = await sb.from('proposals').insert({
+                author_id: currentUser.id,
+                title,
+                description,
+                category,
+                status: 'voting'
+            });
+
+            if (error) {
+                showToast('Ошибка создания: ' + error.message, true);
+                return;
+            }
+
+            closeNewProposalModal();
+            showToast('Инициатива вынесена на голосование!');
+            await loadAllData();
+            switchView('proposals');
+        }
+
+        async function toggleVote(proposalId, stage) {
+            const existingVote = allVotes.find(
+                v => v.proposal_id === proposalId && v.user_id === currentUser.id && v.vote_stage === stage
+            );
+
+            if (existingVote) {
+                const { error } = await sb.from('votes').delete().eq('id', existingVote.id);
+                if (error) return showToast(error.message, true);
+                showToast('Ваш голос отозван');
+            } else {
+                const { error } = await sb.from('votes').insert({
+                    proposal_id: proposalId,
+                    user_id: currentUser.id,
+                    vote_stage: stage
+                });
+                if (error) return showToast(error.message, true);
+                showToast('Голос учтён!');
+            }
+
+            await loadAllData();
+            await checkUnanimousRule(proposalId, stage);
+        }
+
+        async function checkUnanimousRule(proposalId, stage) {
+            if (totalMembers === 0) return;
+            const proposal = allProposals.find(p => p.id === proposalId);
+            if (!proposal) return;
+
+            const votesForStage = allVotes.filter(v => v.proposal_id === proposalId && v.vote_stage === stage);
+            const uniqueVoters = new Set(votesForStage.map(v => v.user_id));
+
+            if (uniqueVoters.size >= totalMembers) {
+                if (stage === 'approve' && proposal.status === 'voting') {
+                    const nextStatus = proposal.category === 'law' ? 'law_adopted' : 'in_progress';
+                    const { error } = await sb.from('proposals').update({ status: nextStatus }).eq('id', proposalId);
+                    if (!error) {
+                        showToast(
+                            proposal.category === 'law'
+                                ? '🎉 100% ЗА! Закон внесён в Свод законов!'
+                                : '🎉 100% ЗА! Предложение переведено во вкладку Реализация!'
+                        );
+                        await loadAllData();
+                    }
+                } else if (stage === 'implement' && proposal.status === 'in_progress') {
+                    showToast('🎉 100% подтвердили реализацию! Прикрепите картинку результата.');
+                    await loadAllData();
+                }
+            }
+        }
+
+        async function handleUploadAchievement(proposalId) {
+            const fileInput = document.getElementById(`file-${proposalId}`);
+            const urlInput = document.getElementById(`url-${proposalId}`);
+            const file = fileInput?.files?.[0];
+            const directUrl = urlInput?.value?.trim();
+
+            let finalImageUrl = '';
+
+            try {
+                if (file) {
+                    const ext = file.name.split('.').pop();
+                    const filePath = `${proposalId}_${Date.now()}.${ext}`;
+                    const { error: uploadError } = await sb.storage
+                        .from('achievements')
+                        .upload(filePath, file, { upsert: true });
+
+                    if (uploadError) throw uploadError;
+
+                    const { data: pubData } = sb.storage.from('achievements').getPublicUrl(filePath);
+                    finalImageUrl = pubData.publicUrl;
+                } else if (directUrl) {
+                    finalImageUrl = directUrl;
+                } else {
+                    return showToast('Выберите файл картинки или вставьте ссылку на изображение', true);
+                }
+
+                const { error: updateErr } = await sb
+                    .from('proposals')
+                    .update({
+                        result_image_url: finalImageUrl,
+                        status: 'completed',
+                        completed_at: new Date().toISOString()
+                    })
+                    .eq('id', proposalId);
+
+                if (updateErr) throw updateErr;
+
+                showToast('🏆 Достижение опубликовано на Главной!');
+                await loadAllData();
+                switchView('home');
+            } catch (err) {
+                showToast('Ошибка загрузки: ' + err.message, true);
+            }
+        }
+
+        function renderAllViews() {
+            const laws = allProposals.filter(p => p.status === 'law_adopted');
+            const voting = allProposals.filter(p => p.status === 'voting');
+            const implementing = allProposals.filter(p => p.status === 'in_progress');
+            const completed = allProposals.filter(p => p.status === 'completed');
+
+            renderCarousel(completed);
+            renderVotingGrid(voting.slice(0, 3), 'home-active-proposals');
+            renderLaws(laws);
+            renderVotingGrid(voting, 'proposals-list');
+            renderImplementationGrid(implementing);
+            renderAchievementsGrid(completed);
+        }
+
+        function renderCarousel(completed) {
+            const track = document.getElementById('achievements-carousel');
+            if (!completed.length) {
+                track.innerHTML = `<div class="empty-state" style="width:100%; padding: 28px;">Пока нет завершённых достижений. Когда 100% участников подтвердят реализацию идеи и загрузят фото, карточка появится здесь!</div>`;
+                return;
+            }
+
+            track.innerHTML = completed.map(item => `
+                <div class="carousel-card">
+                    <img src="${escapeHtml(item.result_image_url)}" alt="${escapeHtml(item.title)}" onerror="this.src='https://placehold.co/600x400/1e293b/94a3b8?text=Результат'">
+                    <div class="carousel-card-body">
+                        <div class="carousel-card-title">${escapeHtml(item.title)}</div>
+                        <div class="carousel-card-desc">${escapeHtml(item.description)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function scrollCarousel(offset) {
+            const track = document.getElementById('achievements-carousel');
+            if (!track) return;
+            if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10 && offset > 0) {
+                track.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                track.scrollBy({ left: offset, behavior: 'smooth' });
+            }
+        }
+
+        function startCarouselAutoScroll() {
+            clearInterval(carouselInterval);
+            carouselInterval = setInterval(() => {
+                const homeView = document.getElementById('view-home');
+                if (!homeView.classList.contains('hidden')) {
+                    scrollCarousel(316);
+                }
+            }, 3500);
+        }
+
+        function renderLaws(laws) {
+            const container = document.getElementById('laws-list');
+            if (!laws.length) {
+                container.innerHTML = `<div class="empty-state">В Своде законов пока пусто. Выдвиньте закон во вкладке «Предложения» и наберите 100% голосов.</div>`;
+                return;
+            }
+
+            container.innerHTML = laws.map((law, idx) => `
+                <div class="law-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span class="badge badge-adopted">Закон №${laws.length - idx} • Принят единогласно</span>
+                        <span class="card-meta">${new Date(law.created_at).toLocaleDateString('ru-RU')}</span>
+                    </div>
+                    <h3 style="font-size:19px; margin-bottom:8px;">${escapeHtml(law.title)}</h3>
+                    <p class="card-desc">${escapeHtml(law.description)}</p>
+                    <div class="card-meta" style="margin-top:12px;">Автор: ${escapeHtml(profilesMap[law.author_id] || 'Участник')}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderVotingGrid(items, containerId) {
+            const container = document.getElementById(containerId);
+            if (!items.length) {
+                container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Сейчас нет активных предложений на голосовании.</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const votes = allVotes.filter(v => v.proposal_id === item.id && v.vote_stage === 'approve');
+                const uniqueCount = new Set(votes.map(v => v.user_id)).size;
+                const hasVoted = votes.some(v => v.user_id === currentUser.id);
+                const pct = totalMembers > 0 ? Math.min(100, Math.round((uniqueCount / totalMembers) * 100)) : 0;
+
+                return `
+                    <div class="card">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span class="badge ${item.category === 'law' ? 'badge-law' : 'badge-idea'}">
+                                    ${item.category === 'law' ? '📜 Закон' : '💡 Предложение'}
+                                </span>
+                                <span class="card-meta">${escapeHtml(profilesMap[item.author_id] || 'Участник')}</span>
+                            </div>
+                            <div class="card-title">${escapeHtml(item.title)}</div>
+                            <div class="card-desc">${escapeHtml(item.description)}</div>
+                        </div>
+
+                        <div>
+                            <div class="progress-wrap">
+                                <div class="progress-label">
+                                    <span>Проголосовало ЗА: ${uniqueCount} из ${totalMembers}</span>
+                                    <span>${pct}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                            <button
+                                class="${hasVoted ? 'btn-outline' : 'btn-primary'}"
+                                style="width:100%; margin-top:14px;"
+                                onclick="toggleVote('${item.id}', 'approve')">
+                                ${hasVoted ? '✓ Вы проголосовали (отозвать)' : '👍 Голосовать ЗА'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderImplementationGrid(items) {
+            const container = document.getElementById('implementation-list');
+            if (!items.length) {
+                container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Нет предложений в стадии реализации.</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const votes = allVotes.filter(v => v.proposal_id === item.id && v.vote_stage === 'implement');
+                const uniqueCount = new Set(votes.map(v => v.user_id)).size;
+                const hasVoted = votes.some(v => v.user_id === currentUser.id);
+                const pct = totalMembers > 0 ? Math.min(100, Math.round((uniqueCount / totalMembers) * 100)) : 0;
+                const isReadyForImage = totalMembers > 0 && uniqueCount >= totalMembers;
+
+                return `
+                    <div class="card">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span class="badge badge-idea">⚙️ В реализации</span>
+                                <span class="card-meta">${escapeHtml(profilesMap[item.author_id] || 'Участник')}</span>
+                            </div>
+                            <div class="card-title">${escapeHtml(item.title)}</div>
+                            <div class="card-desc">${escapeHtml(item.description)}</div>
+                        </div>
+
+                        <div>
+                            <div class="progress-wrap">
+                                <div class="progress-label">
+                                    <span>Подтвердили реализацию: ${uniqueCount} из ${totalMembers}</span>
+                                    <span>${pct}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+
+                            ${isReadyForImage ? `
+                                <div class="upload-box">
+                                    <p>🎉 Все 100% нажали «Реализовано»! Прикрепите картинку результата:</p>
+                                    <input type="file" id="file-${item.id}" accept="image/*" style="margin-bottom:8px; padding:8px;">
+                                    <input type="url" id="url-${item.id}" placeholder="Или вставьте прямую ссылку на фото..." style="margin-bottom:10px;">
+                                    <button class="btn-success" style="width:100%;" onclick="handleUploadAchievement('${item.id}')">
+                                        🏆 Загрузить фото и опубликовать
+                                    </button>
+                                </div>
+                            ` : `
+                                <button
+                                    class="${hasVoted ? 'btn-outline' : 'btn-success'}"
+                                    style="width:100%; margin-top:14px;"
+                                    onclick="toggleVote('${item.id}', 'implement')">
+                                    ${hasVoted ? '✓ Вы подтвердили реализацию' : '✅ Реализовано'}
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAchievementsGrid(completed) {
+            const container = document.getElementById('achievements-grid');
+            if (!completed.length) {
+                container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Достижений пока нет.</div>`;
+                return;
+            }
+
+            container.innerHTML = completed.map(item => `
+                <div class="card" style="padding:0; overflow:hidden;">
+                    <img src="${escapeHtml(item.result_image_url)}" alt="${escapeHtml(item.title)}" style="width:100%; height:210px; object-fit:cover; background:#090d16;" onerror="this.src='https://placehold.co/600x400/1e293b/94a3b8?text=Результат'">
+                    <div style="padding:20px;">
+                        <span class="badge badge-adopted">🏆 Достижение</span>
+                        <div class="card-title">${escapeHtml(item.title)}</div>
+                        <div class="card-desc">${escapeHtml(item.description)}</div>
+                        <div class="card-meta" style="margin-top:12px;">Автор инициативы: ${escapeHtml(profilesMap[item.author_id] || 'Участник')}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
