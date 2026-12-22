@@ -394,13 +394,14 @@
 
     <div id="toast" class="hidden"></div>
 
+    <!-- ЭКРАН ВХОДА ТОЛЬКО ПО ЛОГИНУ И ПАРОЛЮ -->
     <section id="auth-screen">
         <div class="auth-box">
             <div style="text-align: center; margin-bottom: 24px;">
                 <div class="logo" style="justify-content: center; font-size: 22px; margin-bottom: 6px;">
                     <span class="logo-badge">100%</span> Портал Сообщества
                 </div>
-                <p style="color: var(--text-secondary); font-size: 14px;">Единогласные решения, законы и достижения</p>
+                <p style="color: var(--text-secondary); font-size: 14px;">Вход по логину и паролю</p>
             </div>
 
             <div class="auth-tabs">
@@ -409,17 +410,13 @@
             </div>
 
             <form id="auth-form" onsubmit="handleAuthSubmit(event)">
-                <div class="form-group hidden" id="username-group">
-                    <label>Ваш никнейм</label>
-                    <input type="text" id="auth-username" placeholder="Например: AlexDev">
-                </div>
                 <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="auth-email" required placeholder="name@example.com">
+                    <label>Логин (никнейм)</label>
+                    <input type="text" id="auth-login" required minlength="2" placeholder="Например: AlexDev" autocomplete="username">
                 </div>
                 <div class="form-group">
                     <label>Пароль</label>
-                    <input type="password" id="auth-password" required minlength="6" placeholder="Минимум 6 символов">
+                    <input type="password" id="auth-password" required minlength="6" placeholder="Минимум 6 символов" autocomplete="current-password">
                 </div>
                 <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;" id="auth-submit-btn">Войти в портал</button>
             </form>
@@ -435,7 +432,7 @@
                 </div>
                 <div class="user-bar">
                     <span class="members-pill" id="total-members-badge">Участников: 0</span>
-                    <span style="color: var(--text-secondary);">Привет, <strong id="current-user-name" style="color: white;">...</strong></span>
+                    <span style="color: var(--text-secondary);">Участник: <strong id="current-user-name" style="color: white;">...</strong></span>
                     <button class="btn-outline btn-sm" onclick="handleLogout()">Выйти</button>
                 </div>
             </div>
@@ -587,43 +584,72 @@
                 .replace(/"/g, '&quot;');
         }
 
+        // Преобразуем логин в технический идентификатор для Supabase Auth (без ввода почты пользователем)
+        function loginToInternalId(login) {
+            const clean = login.trim().toLowerCase();
+            const hex = Array.from(new TextEncoder().encode(clean))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+            return `u_${hex}@portal.local`;
+        }
+
         function switchAuthMode(mode) {
             authMode = mode;
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
             document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-            document.getElementById('username-group').classList.toggle('hidden', mode === 'login');
             document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Войти в портал' : 'Зарегистрироваться';
         }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
+            const login = document.getElementById('auth-login').value.trim();
             const password = document.getElementById('auth-password').value;
-            const username = document.getElementById('auth-username').value.trim() || email.split('@')[0];
+
+            if (!login) {
+                return showToast('Введите логин', true);
+            }
+
+            const internalEmail = loginToInternalId(login);
+            const btn = document.getElementById('auth-submit-btn');
+            btn.disabled = true;
 
             try {
                 if (authMode === 'register') {
                     const { data, error } = await sb.auth.signUp({
-                        email,
+                        email: internalEmail,
                         password,
-                        options: { data: { username } }
+                        options: { data: { username: login } }
                     });
-                    if (error) throw error;
+                    if (error) {
+                        if (error.message.includes('already registered')) {
+                            throw new Error('Этот логин уже занят');
+                        }
+                        throw error;
+                    }
                     if (data.user) {
-                        await sb.from('profiles').upsert({ id: data.user.id, username });
+                        await sb.from('profiles').upsert({ id: data.user.id, username: login });
                     }
-                    showToast('Регистрация успешна! Выполняем вход...');
                     if (!data.session) {
-                        const { error: signInErr } = await sb.auth.signInWithPassword({ email, password });
-                        if (signInErr) showToast('Проверьте почту для подтверждения или отключите Confirm Email в Supabase.', true);
+                        const { error: signInErr } = await sb.auth.signInWithPassword({ email: internalEmail, password });
+                        if (signInErr) {
+                            throw new Error('Отключите "Confirm email" в настройках Authentication -> Providers -> Email в Supabase');
+                        }
                     }
+                    showToast('Регистрация успешна!');
                 } else {
-                    const { error } = await sb.auth.signInWithPassword({ email, password });
-                    if (error) throw error;
+                    const { error } = await sb.auth.signInWithPassword({
+                        email: internalEmail,
+                        password
+                    });
+                    if (error) {
+                        throw new Error('Неверный логин или пароль');
+                    }
                     showToast('Добро пожаловать!');
                 }
             } catch (err) {
                 showToast(err.message || 'Ошибка авторизации', true);
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -648,7 +674,7 @@
         });
 
         async function ensureProfileExists() {
-            const fallbackName = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
+            const fallbackName = currentUser.user_metadata?.username || 'Участник';
             const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
             if (!data) {
                 await sb.from('profiles').upsert({ id: currentUser.id, username: fallbackName });
